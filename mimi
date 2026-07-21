@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USD/PHP Spread Converter</title>
+    <!-- Telegram Mini App Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #f4f6f8);
+            --text-color: var(--tg-theme-text-color, #1e293b);
+            --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+            --hint-color: var(--tg-theme-hint-color, #64748b);
+            --button-color: var(--tg-theme-button-color, #2563eb);
+            --border-color: #cbd5e1;
+        }
+
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-color);
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            padding: 1.5rem; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+            width: 100%;
+            max-width: 360px; 
+        }
+
+        h2 { 
+            margin-top: 0; 
+            font-size: 1.25rem; 
+            text-align: center; 
+            margin-bottom: 0.25rem; 
+        }
+
+        .subtitle { 
+            font-size: 0.75rem; 
+            color: var(--hint-color); 
+            text-align: center; 
+            margin-bottom: 1.25rem; 
+        }
+
+        .input-group { 
+            margin-bottom: 0.85rem; 
+        }
+
+        label { 
+            display: block; 
+            font-size: 0.8rem; 
+            color: var(--text-color); 
+            margin-bottom: 0.25rem; 
+            font-weight: 600; 
+        }
+
+        input { 
+            width: 100%; 
+            padding: 0.65rem; 
+            border: 1px solid var(--border-color); 
+            border-radius: 6px; 
+            font-size: 1rem; 
+            box-sizing: border-box;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        input:focus { 
+            outline: none; 
+            border-color: var(--button-color); 
+        }
+
+        .rates-box { 
+            background: rgba(0, 0, 0, 0.02); 
+            border: 1px solid var(--border-color); 
+            border-radius: 6px; 
+            padding: 0.75rem; 
+            font-size: 0.75rem; 
+            color: var(--hint-color); 
+            margin-top: 1.25rem; 
+        }
+
+        .rates-box div { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 0.25rem; 
+        }
+
+        .rates-box div:last-child { 
+            margin-bottom: 0; 
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>USD/PHP Exchange</h2>
+    <div class="subtitle">Base Rate: 61.70 PHP | Spread: ±10%</div>
+
+    <div class="input-group">
+        <label for="usd">US Dollar (USD)</label>
+        <input type="number" id="usd" placeholder="0.00" oninput="convertFromUsd()">
+    </div>
+
+    <div class="input-group">
+        <label for="phpBuy">Customer Buys PHP</label>
+        <input type="number" id="phpBuy" placeholder="0.00" oninput="convertFromPhpBuy()">
+    </div>
+
+    <div class="input-group">
+        <label for="phpSell">Customer Sells PHP</label>
+        <input type="number" id="phpSell" placeholder="0.00" oninput="convertFromPhpSell()">
+    </div>
+
+    <div class="rates-box">
+        <div><span>Your Selling Rate:</span> <strong>PHP 68.00 / USD</strong></div>
+        <div><span>Your Buying Rate:</span> <strong>PHP 55.50 / USD</strong></div>
+    </div>
+</div>
+
+<script>
+    // Initialize Telegram Web App integration
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const baseRate = 62;
+    const sellRate = baseRate * 1.10; 
+    const buyRate = baseRate * 0.90;  
+
+    function convertFromUsd() {
+        const usd = parseFloat(document.getElementById('usd').value);
+        if (isNaN(usd)) {
+            document.getElementById('phpBuy').value = '';
+            document.getElementById('phpSell').value = '';
+        } else {
+            document.getElementById('phpBuy').value = (usd * sellRate).toFixed(2);
+            document.getElementById('phpSell').value = (usd * buyRate).toFixed(2);
+        }
+    }
+
+    function convertFromPhpBuy() {
+        const phpBuy = parseFloat(document.getElementById('phpBuy').value);
+        if (isNaN(phpBuy)) {
+            document.getElementById('usd').value = '';
+        } else {
+            const calculatedUsd = phpBuy / sellRate;
+            document.getElementById('usd').value = calculatedUsd.toFixed(2);
+            document.getElementById('phpSell').value = (calculatedUsd * buyRate).toFixed(2);
+        }
+    }
+
+    function convertFromPhpSell() {
+        const phpSell = parseFloat(document.getElementById('phpSell').value);
+        if (isNaN(phpSell)) {
+            document.getElementById('usd').value = '';
+        } else {
+            const calculatedUsd = phpSell / buyRate;
+            document.getElementById('usd').value = calculatedUsd.toFixed(2);
+            document.getElementById('phpBuy').value = (calculatedUsd * sellRate).toFixed(2);
+        }
+    }
+
+    // Default initialization for $1
+    document.getElementById('usd').value = 1;
+    convertFromUsd();
+</script>
+
+</body>
+</html>
